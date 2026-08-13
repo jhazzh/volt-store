@@ -16,7 +16,8 @@ E-commerce storefront built with **Next.js 16 (App Router), React 19, TypeScript
 | RSC + per-route rendering | `/` static + 1h ISR, `/products/[slug]` SSG + ISR, `/products` SSR (searchParams filters), `/orders/[id]` dynamic (auth) |
 | Cookieless Supabase client for catalog reads | Cookie client forces dynamic rendering; public data stays static/ISR ([src/lib/data.ts](src/lib/data.ts)) |
 | Server Actions for auth + checkout | Idiomatic App Router mutations; no API boilerplate |
-| Cart: React Context + `useOptimistic` | Instant UI, localStorage persistence, zero deps ([src/components/cart/cart-context.tsx](src/components/cart/cart-context.tsx)) |
+| Cart: React Context + reducer | Client-only state, localStorage persistence, zero deps ([src/components/cart/cart-context.tsx](src/components/cart/cart-context.tsx)) |
+| Filters: `useOptimistic` over URL params | Selection updates instantly and rapid changes stack instead of clobbering ([src/components/filters.tsx](src/components/filters.tsx)) |
 | Supabase Postgres + RLS | Ownership enforced at DB level, not just app level |
 | Keep-alive cron | Free tier pauses after 7 idle days; `select 1` every 3 days prevents it |
 

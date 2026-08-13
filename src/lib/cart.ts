@@ -7,7 +7,7 @@ export type CartAction =
   | { type: "clear" };
 
 /**
- * Pure cart reducer — shared by useOptimistic and base state.
+ * Pure cart reducer — applied to the persisted cart state.
  * @param {CartItem[]} items current cart
  * @param {CartAction} action mutation
  * @return {CartItem[]} next cart

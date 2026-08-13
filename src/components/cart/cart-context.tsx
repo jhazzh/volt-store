@@ -23,7 +23,7 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 
 /**
- * Cart provider — useOptimistic layer over localStorage-persisted state.
+ * Cart provider — localStorage-persisted cart state.
  * @param {{children: ReactNode}} props children
  * @return {JSX.Element} provider
  */
