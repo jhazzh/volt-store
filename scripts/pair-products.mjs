@@ -45,8 +45,10 @@ const PROVIDERS = [
   {
     name: "groq",
     url: "https://api.groq.com/openai/v1/chat/completions",
-    model: "llama-3.3-70b-versatile",
+    model: "openai/gpt-oss-120b",
     key: groqKey,
+    // gpt-oss reasons by default and would spend max_tokens before emitting JSON
+    extra: { reasoning_effort: "low" },
   },
   {
     name: "gemini",
@@ -85,7 +87,7 @@ async function callLLM(payload) {
             "Content-Type": "application/json",
             Authorization: `Bearer ${p.key}`,
           },
-          body: JSON.stringify({ ...payload, model: p.model }),
+          body: JSON.stringify({ ...payload, ...p.extra, model: p.model }),
         });
       } catch (e) {
         failures.push(`${p.name}: ${e.message}`);

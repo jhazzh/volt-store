@@ -6,7 +6,13 @@ import "server-only";
 // Providers tried in order. Groq is primary (free, fast); Gemini is used only
 // when Groq is rate-limited (429). Both speak the OpenAI-compatible API, so the
 // same request body works for each — only url/model/key differ.
-type Provider = { url: string; model: string; key?: string };
+// `extra` holds provider-only body fields merged into the request.
+type Provider = {
+  url: string;
+  model: string;
+  key?: string;
+  extra?: Record<string, unknown>;
+};
 
 // Read keys per call, not at module load, so env changes (and tests that stub
 // env) take effect. Providers with no key are dropped from the chain.
@@ -14,8 +20,11 @@ function chain(): Provider[] {
   return [
     {
       url: "https://api.groq.com/openai/v1/chat/completions",
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b",
       key: process.env.GROQ_API_KEY,
+      // gpt-oss is a reasoning model: at default effort it spends the whole
+      // max_tokens budget thinking and returns empty content.
+      extra: { reasoning_effort: "low" },
     },
     {
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
@@ -67,7 +76,7 @@ export async function callLLM(
           "Content-Type": "application/json",
           Authorization: `Bearer ${p.key}`,
         },
-        body: JSON.stringify({ ...payload, model: p.model }),
+        body: JSON.stringify({ ...payload, ...p.extra, model: p.model }),
         signal,
       });
     } catch {
