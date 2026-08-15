@@ -84,7 +84,7 @@ test("digital download opens only with the exact order token", async ({
   request,
   baseURL,
 }) => {
-  assertSafeE2ETarget();
+  await assertSafeE2ETarget();
   await cleanup();
 
   try {

@@ -34,7 +34,7 @@ async function payAttempt(page: Page) {
 
 test("guest checkout blocks the 11th order per IP", async ({ page }) => {
   test.setTimeout(180_000); // 10 real Stripe sessions
-  assertSafeE2ETarget();
+  await assertSafeE2ETarget();
   await cleanup(); // reruns start with a fresh window
 
   // "Cancel back from the provider": abort the redirect to Stripe — the

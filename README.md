@@ -68,6 +68,20 @@ For a dedicated remote test project, add `E2E_ALLOW_REMOTE=1`. Never set that
 flag for a production project. Each run uses unique test users and records, so
 cleanup cannot remove data created by another run.
 
+The guard checks both the test process's Supabase target and the one the
+running server reports at `/api/e2e-target`, since `dev:prod` loads
+`.env.prod.local` into the server alone. It fails closed when that route is
+unreachable.
+
+Playwright starts its own dev server and refuses when port 3000 is busy, rather
+than testing whatever happens to be listening. To point it at a server you
+started yourself:
+
+```bash
+E2E_REUSE_SERVER=1 npx playwright test          # reuse what is on :3000
+E2E_BASE_URL=http://localhost:3001 npx playwright test
+```
+
 Login attempts are capped at 10 per IP per hour by the application. The
 corresponding E2E check is included in the side-effecting test command above.
 

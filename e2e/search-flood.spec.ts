@@ -18,7 +18,7 @@ async function cleanup() {
 
 test("/api/search throttles a flood with 429", async ({ request }) => {
   test.setTimeout(60_000);
-  assertSafeE2ETarget();
+  await assertSafeE2ETarget();
   await cleanup();
   const codes: number[] = [];
   for (let i = 0; i < FLOOD; i++) {
@@ -40,7 +40,7 @@ test("/api/search throttles a flood with 429", async ({ request }) => {
 
 test("/api/search returns results for a real query", async ({ request }) => {
   // Sanity: the endpoint works within budget, so the flood test means something.
-  assertSafeE2ETarget();
+  await assertSafeE2ETarget();
   await cleanup();
   const res = await request.get("/api/search?q=he");
   expect(res.status()).toBe(200);

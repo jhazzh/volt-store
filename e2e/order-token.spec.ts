@@ -49,7 +49,7 @@ async function status(page: Page, path: string): Promise<number> {
 
 test("guest order page opens only with the exact token", async ({ page }) => {
   test.setTimeout(120_000); // ~35 page renders on the dev server
-  assertSafeE2ETarget();
+  await assertSafeE2ETarget();
   await cleanup();
   const order = await createGuestOrder();
   console.log(`[order-token] test order ${order.id.slice(0, 8)}`);

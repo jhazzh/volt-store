@@ -20,21 +20,46 @@ export function testEmail(prefix: string): string {
   return `${prefix}-${runId}@example.invalid`;
 }
 
+const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+
+function assertLocal(hostname: string, whose: string): void {
+  const local = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+  if (!local && process.env.E2E_ALLOW_REMOTE !== "1") {
+    throw new Error(
+      `Refusing side-effecting tests: ${whose} targets remote host ${hostname}. ` +
+        "Set E2E_ALLOW_REMOTE=1 only for an isolated test project.",
+    );
+  }
+}
+
 /**
  * Tests that use the Supabase admin key, flood endpoints, or create payments
  * must be deliberately enabled. Remote targets require a second acknowledgement.
+ *
+ * Checks both targets, because they can differ: the test process reads
+ * .env.local, while `npm run dev:prod` loads .env.prod.local into the server
+ * only. Checking the file alone would call a run "local" while the app it is
+ * driving writes to production.
+ * @return {Promise<void>} resolves when both targets are safe
  */
-export function assertSafeE2ETarget(): void {
+export async function assertSafeE2ETarget(): Promise<void> {
   if (process.env.E2E_TEST_MODE !== "1") {
     throw new Error("Refusing side-effecting E2E test. Set E2E_TEST_MODE=1 explicitly.");
   }
 
-  const hostname = new URL(env("NEXT_PUBLIC_SUPABASE_URL")).hostname;
-  const localTarget = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
-  if (!localTarget && process.env.E2E_ALLOW_REMOTE !== "1") {
+  // What this test process writes to directly with the admin key.
+  assertLocal(new URL(env("NEXT_PUBLIC_SUPABASE_URL")).hostname, "the test process");
+
+  // What the app under test writes to. Fails closed when it cannot be read —
+  // a deployed build 404s this route, and an unknown target is not a safe one.
+  const res = await fetch(`${BASE_URL}/api/e2e-target`).catch(() => null);
+  if (!res?.ok) {
     throw new Error(
-      `Refusing to use admin credentials against remote host ${hostname}. ` +
-        "Set E2E_ALLOW_REMOTE=1 only for an isolated test project.",
+      `Refusing side-effecting tests: cannot confirm which Supabase the server ` +
+        `at ${BASE_URL} uses (${res ? `HTTP ${res.status}` : "unreachable"}). ` +
+        "This route is dev-only, so a 404 means the target is a production build.",
     );
   }
+  const { supabaseHost } = (await res.json()) as { supabaseHost: string };
+  assertLocal(supabaseHost, `the server at ${BASE_URL}`);
 }

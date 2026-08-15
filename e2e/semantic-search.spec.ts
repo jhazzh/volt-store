@@ -21,12 +21,16 @@ test("finds a product by meaning, not keyword", async ({ request }) => {
 
 test("a specific query narrows instead of returning everything", async ({ request }) => {
   // The relative-margin cutoff should make an unambiguous query return few
-  // results. Before that fix this returned the entire catalog.
+  // results. Before that fix this returned the entire catalog, which the API
+  // truncates to its 8-item cap — so "hit the cap" is what a regression looks
+  // like. A fixed count instead tracked the local seed and broke on a larger
+  // catalog.
+  const CAP = 8;
   const res = await request.get("/api/search?q=charger");
   const { results } = await res.json();
 
   expect(results.length).toBeGreaterThan(0);
-  expect(results.length).toBeLessThanOrEqual(3);
+  expect(results.length).toBeLessThan(CAP);
   expect(results[0].title).toContain("Charger");
 });
 
@@ -40,7 +44,12 @@ test("pop-up and results page agree", async ({ request, page }) => {
   const apiTitles = results.map((r: { title: string }) => r.title);
 
   await page.goto(`/products?q=${encodeURIComponent(q)}`);
-  const pageTitles = await page.getByRole("heading", { level: 3 }).allInnerTexts();
+  // Scope to product cards: the filter panel also renders level-3 headings
+  // (Price, Color, …), which an unscoped role query picks up.
+  const pageTitles = await page
+    .locator('a[href^="/products/"]')
+    .getByRole("heading", { level: 3 })
+    .allInnerTexts();
 
   expect(pageTitles).toEqual(apiTitles);
 });

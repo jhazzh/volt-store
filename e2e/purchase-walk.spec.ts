@@ -19,7 +19,7 @@ async function cleanup() {
 
 test("guest buys the digital PDF and downloads it", async ({ page }) => {
   test.setTimeout(90_000);
-  assertSafeE2ETarget();
+  await assertSafeE2ETarget();
   await cleanup();
 
   // 1. Add the PDF to the cart from its product page.

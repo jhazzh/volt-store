@@ -69,7 +69,7 @@ async function cleanup(userId?: string) {
 
 test("admin can create and delete a category", async ({ page }) => {
   test.setTimeout(60_000);
-  assertSafeE2ETarget();
+  await assertSafeE2ETarget();
   await cleanup();
   const userId = await createAdminUser();
 

@@ -27,7 +27,7 @@ async function rateLimitRows() {
 
 test("login brute force is rate limited by the application", async ({ page }) => {
   test.setTimeout(60_000);
-  assertSafeE2ETarget();
+  await assertSafeE2ETarget();
   await cleanup();
 
   try {
