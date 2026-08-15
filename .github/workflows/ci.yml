@@ -21,10 +21,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test -- --run
-      # sharp/postcss vulns live inside Next.js; no upstream fix yet. Allowlist
-      # only these known advisories so new high vulns still fail CI.
-      - name: Audit (ignore known unfixable Next.js advisories)
+      # image-size DoS vulns reach us only through Storybook (dev-only, never
+      # shipped) and have no upstream fix. Allowlist only these so new high
+      # vulns still fail CI.
+      - name: Audit (ignore known unfixable Storybook advisories)
         run: |
           npx audit-ci --high \
-            --allowlist GHSA-f88m-g3jw-g9cj GHSA-qx2v-qp2m-jg93
+            --allowlist GHSA-w3rx-r6r6-pgpr GHSA-5p2g-fcmc-qvqq
       - run: npm run build
